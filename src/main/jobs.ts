@@ -274,7 +274,7 @@ async function runJob(id: string, signal: AbortSignal): Promise<void> {
     // Its id is kept from the start, so a run cut off halfway can be resumed.
     const session = randomUUID()
     if (viaCli) set(id, { processSession: session })
-    first = await runAgent({ ...run, prompt: processPrompt({ pages, glossary, source, skipAppendix }) + (resume ? carryOnNote(parts) : ''), id: session })
+    first = await runAgent({ ...run, prompt: processPrompt({ pages, glossary, source, skipAppendix, gpt: !viaCli }) + (resume ? carryOnNote(parts) : ''), id: session })
   }
   set(id, { processSession: first.session })
   if (first.isError) throw new Error(first.text || '处理失败')
@@ -442,7 +442,7 @@ async function writeAppendix(id: string, a: AppendixState, ctx: TaskContext): Pr
   if (!first) {
     const session = randomUUID()
     if (viaCli) setAppendix(id, { session })
-    const prompt = appendixPrompt({ pages, from, glossary: glossaryPrompt(), source, parts: main, refs, next, last }) + (done.length ? appendixCarryOnNote(done) : '')
+    const prompt = appendixPrompt({ pages, from, glossary: glossaryPrompt(), source, parts: main, refs, next, last, gpt: !viaCli }) + (done.length ? appendixCarryOnNote(done) : '')
     first = await runAgent({ ...run, prompt, id: session })
   }
   if (viaCli && first.session) setAppendix(id, { session: first.session })
