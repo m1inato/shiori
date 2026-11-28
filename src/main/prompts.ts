@@ -235,7 +235,9 @@ English sentence structure. Where the task says "sentence by sentence", it means
 not that each English sentence becomes one Chinese sentence built the same way.
 
 So you may, and usually should:
-- Split a long English sentence into two or three Chinese ones, or join two short ones.
+- Split a long English sentence into two or three Chinese ones, or join two short ones. Splitting or reordering
+  keeps every logical link: a reason the authors give (because, since, so that) is still stated as a reason, and a
+  contrast (but, while) is still a contrast.
 - Put clauses in Chinese order: condition, cause or time first, then the main statement.
 - Turn passives into actives, and nouns made from verbs back into verbs: 「对 X 进行优化」→「优化 X」.
 - Give a long attributive its own clause instead of stacking it before the noun with 的.
@@ -288,7 +290,8 @@ Natural: Soft Actor-Critic：使用随机 actor 的离策略最大熵深度强�
 ## Before writing each part
 
 Read its Chinese on its own, without looking at the English. Rewrite any sentence a Chinese reader would have to
-read twice, or that sounds translated; then check it against the English for anything lost.`
+read twice, or that sounds translated; then check it against the English for anything lost or shifted: a claim, a
+qualifier, a because or a but.`
 
 const GUIDE_SAMPLE = `## 要解决的问题
 
