@@ -291,11 +291,6 @@ for word. A catchy or punning title gets a natural Chinese equivalent, not a lit
 
 Constructed for illustration; take the voice from them, not the content.
 
-English: Rather than providing an exhaustive survey or a new empirical evaluation, we synthesize existing approaches,
-discuss evaluation criteria, and highlight the challenges of deployment.
-Stiff: 我们并非提供一个穷尽式的调查或一项新的实证评估，而是对现有方法进行归纳，对评估标准进行讨论，并对部署所面临的挑战进行强调。
-Natural: 本文不打算面面俱到地综述，也不做新的实证评估，而是梳理现有方法、讨论评估标准，并指出实际部署时会遇到的挑战。
-
 English: The model is trained on a large corpus of code that was collected from public repositories and filtered
 for license compliance.
 Stiff: 该模型在一个从公共仓库中收集的、经过许可证合规性过滤的大型代码语料库上被训练。
