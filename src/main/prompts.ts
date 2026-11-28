@@ -258,7 +258,8 @@ that nobody in the field actually says.
   English. The test: would a Chinese researcher say this word in a group meeting? If not, don't write it.
 - The glossary comes before all of this.
 - English in parentheses after a Chinese term: only at its first appearance in the whole paper, and only when a reader
-  might not recognize the term from the Chinese alone. Common terms get none.
+  might not recognize the term from the Chinese alone. Common terms get none. This is how the task's rule about adding
+  the English at a term's first appearance applies.
 
 ## The Chinese title (title_zh in info.json)
 
