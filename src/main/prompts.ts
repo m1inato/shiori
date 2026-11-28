@@ -67,10 +67,10 @@ const BBOX = `For every figure, algorithm box and table, look at the page image 
  */
 const translation = (gpt: boolean) =>
   gpt
-    ? `- The translation must be complete and faithful: every claim, qualifier and citation of the original is there,
-  numbers and symbols exactly, and nothing is added; never summarize or skip. Write it the way a Chinese researcher
-  would have written the paper, with Chinese punctuation; how the sentences are built is free (see How the Chinese
-  should read).`
+    ? `- The translation must be complete and faithful: every claim, qualifier and citation of the original is there at
+  the same strength, numbers and symbols exactly, and nothing is added; never summarize or skip. Write it the way a
+  Chinese researcher would have written the paper, with Chinese punctuation; how the sentences are built is free
+  (see How the Chinese should read).`
     : `- The translation must be complete and faithful, sentence by sentence; never summarize or skip. Write natural,
   fluent academic Chinese, with Chinese punctuation. Keep numbers, symbols and citations exactly.`
 
@@ -246,46 +246,43 @@ the remaining steps.`
 /*
  * ChatGPT only, as developer instructions on top of the transcription and appendix tasks, whose rules it gets in
  * words that agree with this. Left to itself it keeps the English sentence structure and turns names into literal
- * Chinese (SAC → 软演员评论家); this says what faithful means and how the Chinese should read.
+ * Chinese (SAC → 软演员评论家); told to write natural Chinese, it lets a claim's strength slip as it rewrites
+ * ("most useful when" → 只有……才). The examples are about other papers, so none can be copied into the one at hand.
  */
 export const GPT_TRANSLATION_STYLE = `## How the Chinese should read
 
-The reader is a Chinese researcher in this field. The Chinese should read as if a fluent Chinese researcher had
-written the paper in Chinese, not as English sentences with Chinese words put in. Faithful means every claim,
-qualifier, number, symbol and citation of the original is there and nothing is added; it does not mean keeping the
-English sentence structure.
+The reader is a Chinese researcher in this field. Write the Chinese a fluent Chinese researcher would have written,
+not English sentences with Chinese words put in. Faithful means every claim, qualifier, number, symbol and citation
+of the original is there, at the same strength, and nothing is added: may stays 可能, largely stays 大多, one reason
+stays 原因之一, most useful when never becomes 只有……才. It does not mean keeping the English sentence structure.
 
-So you may, and usually should:
-- Split a sentence too long to take in at one reading into two or three Chinese ones, or join two short ones; a
-  sentence that already reads well as one Chinese sentence stays one. Splitting or reordering keeps every logical
-  link: a reason the authors give (because, since, so that) is still stated as a reason, and a contrast (but, while,
-  rather than) is still a contrast. "Rather than A, we B" usually reads best as one sentence: 不做 A，而是 B.
-- Put clauses in Chinese order: condition, cause or time first, then the main statement.
-- Turn passives into actives, and nouns made from verbs back into verbs: 「对 X 进行优化」→「优化 X」.
-- Give a long attributive its own clause instead of stacking it before the noun with 的.
+Build Chinese sentences:
+- Split a sentence too long to take in at one reading, or join two short ones; one that already reads well stays
+  whole. "Rather than A, we B" usually reads best as one sentence: 不做 A，而是 B.
+- Splitting or reordering keeps every logical link: a because, since or so that is still a stated reason, and a but,
+  while or rather than is still a contrast.
+- Condition, cause or time first, then the main statement.
+- Actives, not 被 or 由……所; verbs, not 进行/作出/加以 + verb: 「对 X 进行优化」→「优化 X」.
+- A long attributive gets its own clause; never more than two 的 in one phrase.
 - Leave out what Chinese leaves unsaid: 一个/一种 for every "a", 其/该 for every "its"/"this", 此外 opening sentence
-  after sentence, and 本文 or 我们 as the subject of sentence after sentence once it is clear who is speaking.
-
-Translationese to avoid: 被 or 由……所 where an active sentence works; 进行/作出/加以 + verb; 通过……来、对于……而言、
-基于……的、使得 as the answer to every English preposition; more than two 的 in one phrase; a literal coinage for a term
-that nobody in the field actually says.
+  after sentence, 本文 or 我们 as the subject of sentence after sentence.
+- 通过……来、对于……而言、基于……的、使得 are not the answer to every English preposition.
 
 ## Terms and names
 
-- Names stay exactly as the paper writes them: methods, models, algorithms, systems, datasets, benchmarks, libraries,
-  and their acronyms (SAC, PPO, LoRA, BERT, ImageNet, Soft Actor-Critic). Never turn a name into Chinese words:
-  SAC is SAC, not 软演员评论家.
+- Names stay as the paper writes them: methods, models, algorithms, systems, languages, datasets, benchmarks,
+  libraries and their acronyms (SAC, PPO, LoRA, BERT, ImageNet, Soft Actor-Critic); SAC is SAC, never 软演员评论家.
+  The exception is a name with an official Chinese form that Chinese readers use: Cangjie is 仓颉.
 - Translate a concept only when Chinese researchers in the field have a settled term and use it (强化学习、损失函数、
-  注意力机制). When they usually say the English word (actor、critic、prompt, ...) or there is no settled term, keep the
-  English. The test: would a Chinese researcher say this word in a group meeting? If not, don't write it.
+  注意力机制). When they say the English word (actor、critic、prompt, ...) or there is no settled term, keep the
+  English. The test: would a Chinese researcher say it in a group meeting?
 - The glossary comes before all of this.
-- English in parentheses after a Chinese term: only at its first appearance in the whole paper, and only when a reader
-  might not recognize the term from the Chinese alone. Common terms get none.
-
-## The Chinese title (title_zh in info.json)
-
-Title it the way a Chinese author would. Names stay in English as above; the rest is translated by meaning, not word
-for word. A catchy or punning title gets a natural Chinese equivalent, not a literal one.
+- English in parentheses after a Chinese term only at its first appearance in the paper, and only when the Chinese
+  alone might not be recognized; common terms get none.
+- The standard parts of a paper take the names Chinese papers give them: 摘要, 关键词 (for Index Terms or Keywords),
+  通讯作者, 参考文献, 致谢, 附录.
+- The Chinese title (title_zh in info.json) is the one a Chinese author would give: names as above, the rest by
+  meaning, and a catchy title gets a natural Chinese equivalent, not a literal one.
 
 ## Examples
 
@@ -304,7 +301,8 @@ English: While prior work has largely focused on improving accuracy on curated b
 attention has been paid to how these models behave under distribution shift, which ultimately determines their
 usefulness in practice.
 Stiff: 虽然先前的工作在很大程度上聚焦于提升在精选基准上的准确率，但相对较少的注意力被投入到这些模型在分布偏移下如何表现这一问题上，而这最终决定了其在实践中的有用性。
-Natural: 以往的工作大多致力于提高模型在精选基准上的准确率，对模型在分布偏移下的表现却关注得相对较少，而后者才最终决定模型在实际中是否有用。
+Shifted (fluent, but 只 and 忽视 overstate "largely" and "comparatively little", and "ultimately" is gone): 以往的工作只关注提高模型在精选基准上的准确率，却忽视了模型在分布偏移下的表现，而后者决定了模型在实际中是否有用。
+Natural: 以往的工作大多致力于提高模型在精选基准上的准确率，对模型在分布偏移下的表现却关注得相对较少，而后者最终决定模型在实际中是否有用。
 
 English: Rather than proposing a new architecture, we revisit a simple baseline and show that, with careful tuning,
 it matches recent methods.
@@ -317,9 +315,9 @@ Natural: Soft Actor-Critic：使用随机 actor 的离策略最大熵深度强�
 
 ## Before writing each part
 
-Read its Chinese on its own, without looking at the English. Rewrite any sentence a Chinese reader would have to
-read twice, or that sounds translated; then check it against the English for anything lost or shifted: a claim, a
-qualifier, a because or a but.`
+Read its Chinese alone, without the English, and rewrite any sentence a Chinese reader would have to read twice or
+that sounds translated. Then hold it against the English: is any claim, because or but lost, and is every claim as
+strong as the original, no stronger and no weaker?`
 
 const GUIDE_SAMPLE = `## 要解决的问题
 
