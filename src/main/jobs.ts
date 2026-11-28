@@ -7,7 +7,7 @@ import { listPapers, paperDir, readDocSource, readMeta, updateMeta } from './lib
 import { glossaryPrompt } from './glossary'
 import { modelFor, runAgent, type Activity } from './ai'
 import { parseModel } from '../shared/models'
-import { appendixCarryOnNote, appendixPrompt, carryOnNote, guidePrompt, processPrompt, resumePrompt, verifyPrompt, type Source } from './prompts'
+import { appendixCarryOnNote, appendixPrompt, carryOnNote, GPT_TRANSLATION_STYLE, guidePrompt, processPrompt, resumePrompt, verifyPrompt, type Source } from './prompts'
 import { getSettings } from './settings'
 import { workerCall } from './worker'
 import { applyFoundVenue, awaitingVenue, checkVenue, isPreprint } from './venue'
@@ -260,7 +260,9 @@ async function runJob(id: string, signal: AbortSignal): Promise<void> {
     return finish(id, dir, [])
   }
   const viaCli = parseModel(model).provider !== 'openai'
-  const run = { cwd: dir, model, effort: getSettings().processEffort, write: true, keep: true, onActivity, signal }
+  // ChatGPT gets how the Chinese should read on top of the task; Claude's runs are unchanged.
+  const instructions = viaCli ? undefined : GPT_TRANSLATION_STYLE
+  const run = { cwd: dir, model, effort: getSettings().processEffort, write: true, keep: true, instructions, onActivity, signal }
   let first: Awaited<ReturnType<typeof runAgent>> | undefined
   // The same Claude Code session, which still has the paper in mind; ChatGPT's threads don't outlive the app.
   // Only a session that is gone starts a new one; any other failure stops here with the progress kept.
@@ -429,7 +431,9 @@ async function writeAppendix(id: string, a: AppendixState, ctx: TaskContext): Pr
   }
 
   const viaCli = parseModel(model).provider !== 'openai'
-  const run = { cwd: dir, model, effort: getSettings().processEffort, write: true, keep: true, onActivity, signal }
+  // ChatGPT gets how the Chinese should read on top of the task; Claude's runs are unchanged.
+  const instructions = viaCli ? undefined : GPT_TRANSLATION_STYLE
+  const run = { cwd: dir, model, effort: getSettings().processEffort, write: true, keep: true, instructions, onActivity, signal }
   let first: Awaited<ReturnType<typeof runAgent>> | undefined
   if (done.length && viaCli && a.session) {
     first = await runAgent({ ...run, prompt: resumePrompt(done), session: a.session })

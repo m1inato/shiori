@@ -221,6 +221,75 @@ An earlier run stopped partway through the appendix. ${written(parts)}: don't wr
 is written of the appendix, then continue from where the last one stops, starting with the next file number, and do
 the remaining steps.`
 
+/*
+ * ChatGPT only, as developer instructions on top of the transcription and appendix tasks. It reads "faithful,
+ * sentence by sentence" as keeping the English sentence structure, and turns names into literal Chinese
+ * (SAC → 软演员评论家); this says what faithful means and how the Chinese should read.
+ */
+export const GPT_TRANSLATION_STYLE = `## How the Chinese should read
+
+The reader is a Chinese researcher in this field. The Chinese should read as if a fluent Chinese researcher had
+written the paper in Chinese, not as English sentences with Chinese words put in. Faithful means every claim,
+qualifier, number, symbol and citation of the original is there and nothing is added; it does not mean keeping the
+English sentence structure. Where the task says "sentence by sentence", it means no sentence's content is left out,
+not that each English sentence becomes one Chinese sentence built the same way.
+
+So you may, and usually should:
+- Split a long English sentence into two or three Chinese ones, or join two short ones.
+- Put clauses in Chinese order: condition, cause or time first, then the main statement.
+- Turn passives into actives, and nouns made from verbs back into verbs: 「对 X 进行优化」→「优化 X」.
+- Give a long attributive its own clause instead of stacking it before the noun with 的.
+- Leave out what Chinese leaves unsaid: 一个/一种 for every "a", 其/该 for every "its"/"this", 此外 opening sentence
+  after sentence.
+
+Translationese to avoid: 被 or 由……所 where an active sentence works; 进行/作出/加以 + verb; 通过……来、对于……而言、
+基于……的、使得 as the answer to every English preposition; more than two 的 in one phrase; a literal coinage for a term
+that nobody in the field actually says.
+
+## Terms and names
+
+- Names stay exactly as the paper writes them: methods, models, algorithms, systems, datasets, benchmarks, libraries,
+  and their acronyms (SAC, PPO, LoRA, BERT, ImageNet, Soft Actor-Critic). Never turn a name into Chinese words:
+  SAC is SAC, not 软演员评论家.
+- Translate a concept only when Chinese researchers in the field have a settled term and use it (强化学习、损失函数、
+  注意力机制). When they usually say the English word (actor、critic、prompt, ...) or there is no settled term, keep the
+  English. The test: would a Chinese researcher say this word in a group meeting? If not, don't write it.
+- The glossary comes before all of this.
+- English in parentheses after a Chinese term: only at its first appearance in the whole paper, and only when a reader
+  might not recognize the term from the Chinese alone. Common terms get none.
+
+## The Chinese title (title_zh in info.json)
+
+Title it the way a Chinese author would. Names stay in English as above; the rest is translated by meaning, not word
+for word. A catchy or punning title gets a natural Chinese equivalent, not a literal one.
+
+## Examples
+
+Constructed for illustration; take the voice from them, not the content.
+
+English: Rather than providing an exhaustive survey or a new empirical evaluation, we synthesize existing approaches,
+discuss evaluation criteria, and highlight the challenges of deployment.
+Stiff: 我们并非提供一个穷尽式的调查或一项新的实证评估，而是对现有方法进行归纳，对评估标准进行讨论，并对部署所面临的挑战进行强调。
+Natural: 本文不打算面面俱到地综述，也不做新的实证评估，而是梳理现有方法、讨论评估标准，并指出实际部署时会遇到的挑战。
+
+English: The model is trained on a large corpus of code that was collected from public repositories and filtered
+for license compliance.
+Stiff: 该模型在一个从公共仓库中收集的、经过许可证合规性过滤的大型代码语料库上被训练。
+Natural: 模型的训练数据是一个大型代码语料库，代码取自公开仓库，并按许可证做过筛选。
+
+English: We build on soft actor-critic (SAC) and replace its fixed entropy coefficient with a learned one.
+Stiff: 我们基于软演员-评论家（soft actor-critic，SAC）算法，并将其固定的熵系数替换为一个学习得到的熵系数。
+Natural: 我们在 SAC（soft actor-critic）的基础上，把固定的熵系数改为可学习的参数。
+
+Title: Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor
+Stiff: 软演员-评论家：基于随机演员的离策略最大熵深度强化学习
+Natural: Soft Actor-Critic：使用随机 actor 的离策略最大熵深度强化学习
+
+## Before writing each part
+
+Read its Chinese on its own, without looking at the English. Rewrite any sentence a Chinese reader would have to
+read twice, or that sounds translated; then check it against the English for anything lost.`
+
 const GUIDE_SAMPLE = `## 要解决的问题
 
 这篇论文研究的是机器翻译这类序列转换任务：输入一串词，输出另一串词。2017 年前后，这类任务主要使用循环神经网络（RNN）。RNN 按顺序处理句子，处理第 5 个词之前必须先处理完前 4 个词，这带来了两个实际的麻烦。
